@@ -1,0 +1,73 @@
+name: Build Desktop (Windows)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["desktop/**", ".github/workflows/build-desktop.yml"]
+permissions:
+  contents: write
+defaults:
+  run:
+    working-directory: desktop
+jobs:
+  ffmpeg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: desktop/resources/windows-amd64
+          key: ffmpeg-windows-amd64-${{ hashFiles('desktop/scripts/build-ffmpeg.sh') }}
+      - name: Build ffmpeg with MinGW-w64
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 nasm xz-utils
+          scripts/build-ffmpeg.sh windows-amd64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-windows-amd64
+          path: desktop/resources/windows-amd64
+          include-hidden-files: true
+          if-no-files-found: error
+  build:
+    needs: ffmpeg
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop/go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg-windows-amd64
+          path: desktop/resources/windows-amd64
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis
+      - name: Fetch tools and build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export YT_DLP_VERSION="$(gh api repos/yt-dlp/yt-dlp/releases/latest --jq .tag_name)"
+          for ff in resources/windows-amd64/bin/ffmpeg.exe; do [ -f "$ff" ] && chmod +x "$ff"; done
+          ./scripts/fetch-tools.sh windows-amd64
+          export GOFLAGS="-modfile=$(./scripts/dux-go-modfile.sh)"
+          go tool mygo build -o dist -platform windows/amd64
+          ls -la dist/windows-amd64
+      - name: Paquetes
+        run: |
+          mkdir artifacts
+          installer="$(find dist/windows-amd64 -maxdepth 1 -name '*-setup-*.exe')"
+          cp "$installer" "artifacts/EchoMusicDesktop-setup.exe"
+          ls -lh artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EchoMusicDesktop-windows
+          path: desktop/artifacts/*
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "desktop-v1.0.${{ github.run_number }}" artifacts/EchoMusicDesktop-setup.exe \
+            --title "Echo Music Desktop (Windows) build ${{ github.run_number }}" \
+            --notes "Instalador de Windows x64." --repo "${{ github.repository }}"
