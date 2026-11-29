@@ -73,51 +73,7 @@ func (a *app) fullScreenView(c *ui.Context) {
 
 	root := ui.Column(c.Key("fullscreen-player")).Absolute().Fill().
 		Background(ui.RGB(10, 10, 14)).Label("Full screen player")
-	root.Draw(func(p *ui.Painter, r ui.Rect) {
-		if r.W <= 0 || r.H <= 0 {
-			return
-		}
-		p.AnimationFrameRate(30)
-		t := float64(p.Now().UnixNano()) / 1e9
-		p.FillRadialGradient(r, ui.RadialGradient{
-			Center: ui.Point{
-				X: float32(0.28 + 0.16*math.Sin(t*0.26)),
-				Y: float32(0.30 + 0.12*math.Cos(t*0.21)),
-			},
-			Radius: max(r.W, r.H) * 0.65,
-			Oklab:  true,
-			Stops: []ui.GradientStop{
-				{Color: sc.Primary.Alpha(0.32), At: 0},
-				{Color: sc.Primary.Alpha(0.12), At: 0.45},
-				{Color: ui.Transparent, At: 1},
-			},
-		}, 0)
-		p.FillRadialGradient(r, ui.RadialGradient{
-			Center: ui.Point{
-				X: float32(0.72 + 0.16*math.Cos(t*0.22)),
-				Y: float32(0.68 + 0.12*math.Sin(t*0.25)),
-			},
-			Radius: max(r.W, r.H) * 0.60,
-			Oklab:  true,
-			Stops: []ui.GradientStop{
-				{Color: sc.Tertiary.Alpha(0.26), At: 0},
-				{Color: sc.Tertiary.Alpha(0.10), At: 0.48},
-				{Color: ui.Transparent, At: 1},
-			},
-		}, 0)
-		p.FillRadialGradient(r, ui.RadialGradient{
-			Center: ui.Point{
-				X: float32(0.50 + 0.18*math.Sin(t*0.19+1.1)),
-				Y: float32(0.45 + 0.14*math.Cos(t*0.24+0.7)),
-			},
-			Radius: max(r.W, r.H) * 0.55,
-			Oklab:  true,
-			Stops: []ui.GradientStop{
-				{Color: sc.Secondary.Alpha(0.20), At: 0},
-				{Color: ui.Transparent, At: 1},
-			},
-		}, 0)
-	})
+	drawArtBackdrop(root, sc.Primary, sc.Secondary, sc.Tertiary)
 
 	root.Children(func() {
 		ui.Row(c.Key("fs-topbar")).FillWidth().Padding(20, 28, 8).Justify(ui.SpaceBetween).AlignItems(ui.Center).Shrink(0).Children(func() {
@@ -324,4 +280,54 @@ func (a *app) fullScreenLyrics(c *ui.Context) {
 		}
 		m3.Text(c, m3.TitleMedium, msg).TextColor(white.Alpha(0.65)).TextAlign(ui.Center)
 	})
+}
+
+// drawArtBackdrop pinta el fondo animado de colores de la carátula, como Apple Music.
+func drawArtBackdrop(el ui.Element, p1, p2, p3 ui.Color) {
+	el.Draw(func(p *ui.Painter, r ui.Rect) {
+		if r.W <= 0 || r.H <= 0 {
+			return
+		}
+		p.AnimationFrameRate(30)
+		t := float64(p.Now().UnixNano()) / 1e9
+		p.FillRadialGradient(r, ui.RadialGradient{
+			Center: ui.Point{
+				X: float32(0.28 + 0.16*math.Sin(t*0.26)),
+				Y: float32(0.30 + 0.12*math.Cos(t*0.21)),
+			},
+			Radius: max(r.W, r.H) * 0.65,
+			Oklab:  true,
+			Stops: []ui.GradientStop{
+				{Color: p1.Alpha(0.32), At: 0},
+				{Color: p1.Alpha(0.12), At: 0.45},
+				{Color: ui.Transparent, At: 1},
+			},
+		}, 0)
+		p.FillRadialGradient(r, ui.RadialGradient{
+			Center: ui.Point{
+				X: float32(0.72 + 0.16*math.Cos(t*0.22)),
+				Y: float32(0.68 + 0.12*math.Sin(t*0.25)),
+			},
+			Radius: max(r.W, r.H) * 0.60,
+			Oklab:  true,
+			Stops: []ui.GradientStop{
+				{Color: p3.Alpha(0.26), At: 0},
+				{Color: p3.Alpha(0.10), At: 0.48},
+				{Color: ui.Transparent, At: 1},
+			},
+		}, 0)
+		p.FillRadialGradient(r, ui.RadialGradient{
+			Center: ui.Point{
+				X: float32(0.50 + 0.18*math.Sin(t*0.19+1.1)),
+				Y: float32(0.45 + 0.14*math.Cos(t*0.24+0.7)),
+			},
+			Radius: max(r.W, r.H) * 0.55,
+			Oklab:  true,
+			Stops: []ui.GradientStop{
+				{Color: p2.Alpha(0.20), At: 0},
+				{Color: ui.Transparent, At: 1},
+			},
+		}, 0)
+	})
+
 }

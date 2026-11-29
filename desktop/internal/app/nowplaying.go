@@ -163,12 +163,15 @@ func (a *app) loadDetails() {
 const riseDistance = 80
 
 func (a *app) nowPlayingView(c *ui.Context) {
-	m3.Provide(c, a.resolveTheme(c))
+	base := a.resolveTheme(c)
+	seed := a.fullScreenArtSeed(base.Seed)
+	m3.Provide(c, m3.New(m3.Config{Seed: seed, Mode: m3.Dark, Style: m3.Vibrant, Font: base.Font}, true))
 	sc := m3.Of(c).Scheme
 	w, h := c.Size()
 	wide := w > 960
 	panel := ui.Column(c.Key("now-playing")).Absolute().Left(0).Right(0).
-		Background(sc.Surface).Radius(m3.ExtraLarge).Clip()
+		Background(ui.RGB(12, 12, 14)).Radius(m3.ExtraLarge).Clip()
+	drawArtBackdrop(panel, sc.Primary, sc.Secondary, sc.Tertiary)
 	away := float32(0)
 	if a.nowPlaying.closing {
 		away = riseDistance
@@ -187,14 +190,14 @@ func (a *app) nowPlayingView(c *ui.Context) {
 	}
 	panel.Children(func() {
 		ui.Row(c).Height(52).PaddingX(pageGutter).Gap(16).AlignItems(ui.Center).Shrink(0).
-			BorderWidth(0, 0, 1, 0).BorderColor(sc.OutlineVariant.Alpha(0.2)).Children(func() {
+			Children(func() {
 			a.hinted(c, func() {
 				if m3.IconButton(c, m3.IconButtonSpec{Icon: m3.IconExpandMore, Label: "Close the player", Key: "np-close"}).Clicked() {
 					a.nowPlaying.closing = true
 				}
 			}, keymap.ClosePlayer)
 			ui.Column(c).Gap(2).Grow(1).Children(func() {
-				m3.EmphasizedText(c, m3.TitleMedium, "Now playing").TextColor(sc.OnSurface)
+				m3.EmphasizedText(c, m3.TitleMedium, "Reproduciendo").TextColor(ui.RGB(255, 255, 255))
 			})
 			if !wide {
 				if m3.IconButton(c, m3.IconButtonSpec{
