@@ -1,0 +1,20 @@
+name: Inspect UI API
+on: workflow_dispatch
+defaults:
+  run:
+    working-directory: desktop
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop/go.mod
+      - run: |
+          export GOFLAGS="-modfile=$(./scripts/dux-go-modfile.sh)"
+          go mod download 2>&1 | tail -2
+          D=$(go list -m -f '{{.Dir}}' github.com/egoist/mygo); echo "MYGODIR=$D"
+          X=$(go list -m -f '{{.Dir}}' github.com/duxlabs-dev/dux-go); echo "DUXDIR=$X"
+          echo "=====TREE"; (cd $D && find . -name '*.go' -not -name '*_test.go' | xargs wc -l | sort -rn | head -80)
+          echo "=====UIDOC"; go doc -all github.com/egoist/mygo/ui 2>&1 | head -1500
