@@ -87,7 +87,7 @@ func (a *app) fullScreenView(c *ui.Context) {
 			if a.fullScreen.lyricsMode {
 				picked = 1
 			}
-			if m3.ButtonGroup(c, "fs-mode", &picked, []string{"Music art", "Lyrics"}, nil) {
+			if m3.ButtonGroup(c, "fs-mode", &picked, []string{"Carátula", "Letra"}, nil) {
 				a.fullScreen.lyricsMode = picked == 1
 				if a.fullScreen.lyricsMode {
 					a.fullScreen.followed = -1

@@ -26,7 +26,7 @@ const (
 var panelTabs = [...]struct {
 	tab   panelTab
 	label string
-}{{tabQueue, "Up next"}, {tabLyrics, "Lyrics"}, {tabRelated, "Related"}}
+}{{tabQueue, "A continuación"}, {tabLyrics, "Letra"}, {tabRelated, "Relacionado"}}
 
 type nowPlayingState struct {
 	open                 bool
