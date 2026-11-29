@@ -59,10 +59,10 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 
 object EchoColors {
-    val Bg = Color(0xFF0B0B10)
-    val Surface = Color(0xFF16161E)
-    val SurfaceHi = Color(0xFF22222D)
-    val Accent = Color(0xFFFF4F7B)
+    val Bg = Color(0xFF0C0C0E)
+    val Surface = Color(0xFF1C1C1E)
+    val SurfaceHi = Color(0xFF2C2C2E)
+    val Accent = Color(0xFFFA243C)
     val Text = Color(0xFFF5F5F7)
     val Muted = Color(0xFF9A9AA6)
 }

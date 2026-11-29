@@ -65,9 +65,9 @@ fun Root() {
     CompositionLocalProvider(LocalNav provides nav, LocalTrackMenu provides { menuTrack = it }) {
         Box(Modifier.fillMaxSize().background(EchoColors.Bg)) {
             when (val r = nav.top) {
-                is Route.NowPlaying -> NowPlayingScreen()
-                is Route.Lyrics -> LyricsScreen()
-                is Route.Ambient -> AmbientScreen()
+                is Route.NowPlaying -> AppleNowPlayingScreen()
+                is Route.Lyrics -> AppleNowPlayingScreen()
+                is Route.Ambient -> AppleNowPlayingScreen()
                 is Route.Queue -> QueueScreen()
                 is Route.Eq -> EqScreen()
                 is Route.Section, is Route.Detail -> Shell(r)
