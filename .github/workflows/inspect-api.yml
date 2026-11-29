@@ -14,7 +14,11 @@ jobs:
       - run: |
           export GOFLAGS="-modfile=$(./scripts/dux-go-modfile.sh)"
           go mod download 2>&1 | tail -2
-          D=$(go list -m -f '{{.Dir}}' github.com/egoist/mygo); echo "MYGODIR=$D"
-          X=$(go list -m -f '{{.Dir}}' github.com/duxlabs-dev/dux-go); echo "DUXDIR=$X"
-          echo "=====TREE"; (cd $D && find . -name '*.go' -not -name '*_test.go' | xargs wc -l | sort -rn | head -80)
-          echo "=====UIDOC"; go doc -all github.com/egoist/mygo/ui 2>&1 | head -1500
+          D=$(go list -m -f '{{.Dir}}' github.com/egoist/mygo)
+          echo "=====GLASSFILES"; ls $D/plugins/glass
+          echo "=====GLASSDOC"; go doc -all github.com/egoist/mygo/plugins/glass 2>&1 | head -400
+          echo "=====GLASSREADME"; cat $D/plugins/glass/README* 2>/dev/null | head -150
+          echo "=====GLASSUSE"; grep -rn "glass\." $D --include=*.go -l | head -10
+          echo "=====UIFUNCS"; grep -hn "^func (_handle \*\(Box\|Element\|Column\|Row\|Stack\|Container\|Node\)[A-Za-z]*) \(Blur\|Backdrop\|Shadow\|Gradient\|Background\|Border\|Radius\|Opacity\|Clip\|Filter\|Material\|Glass\|Tint\|Overlay\|Position\|Absolute\|Z\)" $D/ui/api_gen.go | head -80
+          echo "=====UITYPES"; grep -hn "^func (_handle \*[A-Za-z]*) \(Blur\|Backdrop\|Glass\|Material\|Frosted\)" $D/ui/api_gen.go | head
+          echo "=====WINOPTS"; grep -n "Vibrancy\|Transparent\|Acrylic\|Mica\|Backdrop" $D/window.go | head -30
