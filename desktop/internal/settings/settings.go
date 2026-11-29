@@ -22,6 +22,7 @@ import (
 )
 
 type Settings struct {
+	Look               int               `json:"look,omitempty"`
 	MCPControl         bool              `json:"mcpControl,omitempty"`
 	Seed               string            `json:"seed"`
 	Mode               string            `json:"mode"`
@@ -84,9 +85,13 @@ const (
 	TrayMarkOMark    TrayMark = "o"
 )
 
+// CurrentLook sube cuando cambia el aspecto por defecto; los ajustes guardados con un aspecto
+// anterior se migran una vez al estilo Apple Music.
+const CurrentLook = 2
+
 func Defaults() Settings {
 	return Settings{
-		Seed: "#fa243c", Mode: "dark", Dynamic: false, Style: int(m3.Apple), Volume: 70, AutoPlay: true, CacheSongs: audio.DefaultLimit, NotifyTrack: runtime.GOOS != "darwin", ShowTray: runtime.GOOS != "darwin", TrayMark: TrayMarkWordmark,
+		Look: CurrentLook, Seed: "#fa243c", Mode: "dark", Dynamic: false, Style: int(m3.Apple), Volume: 70, AutoPlay: true, CacheSongs: audio.DefaultLimit, NotifyTrack: runtime.GOOS != "darwin", ShowTray: runtime.GOOS != "darwin", TrayMark: TrayMarkWordmark,
 		Zoom: DefaultZoom, ShowNotch: true, CrossfadeSeconds: DefaultCrossfade, WavyProgress: false, RailExpanded: true,
 	}
 }
@@ -206,6 +211,11 @@ func Parse(data []byte) (Settings, error) {
 	read := defaults
 	if err := json.Unmarshal(data, &read); err != nil {
 		return defaults, err
+	}
+	if read.Look < CurrentLook {
+		read.Look = CurrentLook
+		read.Seed, read.Mode, read.Style = defaults.Seed, defaults.Mode, defaults.Style
+		read.Dynamic, read.Matugen, read.WavyProgress, read.RailExpanded = false, false, false, true
 	}
 	if len(read.Recent) > maxRecent {
 		read.Recent = read.Recent[:maxRecent]
