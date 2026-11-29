@@ -122,9 +122,10 @@ const (
 	Neutral
 	Monochrome
 	Gradient
+	Apple
 )
 
-func Styles() []Style { return []Style{TonalSpot, Vibrant, Expressive, Gradient, Neutral, Monochrome} }
+func Styles() []Style { return []Style{Apple, TonalSpot, Vibrant, Expressive, Gradient, Neutral, Monochrome} }
 
 func (s Style) String() string {
 	switch s {
@@ -138,6 +139,8 @@ func (s Style) String() string {
 		return "Monochrome"
 	case Gradient:
 		return "Gradient"
+	case Apple:
+		return "Apple Music"
 	}
 	return "Tonal spot"
 }
@@ -154,6 +157,8 @@ func (s Style) Blurb() string {
 		return "No colour at all"
 	case Gradient:
 		return "Animated ambient glow"
+	case Apple:
+		return "Bright red on neutral greys"
 	}
 	return "Calm and balanced"
 }
@@ -171,6 +176,8 @@ func (s Style) recipe() recipe {
 		return recipe{primary: 0.19, secondaryTurn: 18, secondary: 0.085, tertiaryTurn: 60, tertiary: 0.12, neutral: 0.016, neutralVariant: 0.03}
 	case Expressive:
 		return recipe{primary: 0.15, secondaryTurn: 40, secondary: 0.08, tertiaryTurn: 120, tertiary: 0.13, neutral: 0.014, neutralVariant: 0.028}
+	case Apple:
+		return recipe{primary: 0.24, secondaryTurn: 0, secondary: 0.012, tertiaryTurn: 0, tertiary: 0.02, neutral: 0.003, neutralVariant: 0.004}
 	case Neutral:
 		return recipe{primary: 0.028, secondaryTurn: 0, secondary: 0.018, tertiaryTurn: 40, tertiary: 0.03, neutral: 0.006, neutralVariant: 0.012}
 	case Monochrome, Gradient:

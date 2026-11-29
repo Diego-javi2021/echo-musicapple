@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/egoist/mygo/plugins/glass"
 	"github.com/egoist/mygo/ui"
 	"github.com/EchoMusicApp/Echo-Music/internal/keymap"
 	"github.com/EchoMusicApp/Echo-Music/internal/m3"
@@ -360,10 +361,10 @@ func (a *app) playerBar(c *ui.Context) {
 	wide := w > 1180
 	roomy := w > 820
 	compact := w < 720
-	bar := ui.Row(c.Key("player")).Absolute().Left(0).Right(0).Bottom(0).
-		Height(playerHeight).Padding(12, 20, 8, 20).Gap(14).AlignItems(ui.Center).
-		Radius(0, 0, m3.ExtraLarge, m3.ExtraLarge).Background(sc.SurfaceContainerHighest).
-		BorderWidth(1, 0, 0, 0).BorderColor(sc.OutlineVariant.Alpha(0.25))
+	// Liquid Glass flotante, como la barra de reproducción de Apple Music.
+	bar := ui.Row(c.Key("player")).Absolute().Left(playerGutter).Right(playerGutter).Bottom(10).
+		Height(68).Padding(8, 18).Gap(14).AlignItems(ui.Center).
+		Radius(34).Material(glass.Glass{})
 	slide := m3.SpatialDefault.Motion()
 	slide.Enter = &ui.Motion{Y: 48}
 	slide.Position = true

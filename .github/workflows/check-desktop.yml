@@ -1,0 +1,21 @@
+name: Check Desktop (compile)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["desktop/**"]
+defaults:
+  run:
+    working-directory: desktop
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop/go.mod
+      - run: |
+          export GOFLAGS="-modfile=$(./scripts/dux-go-modfile.sh)"
+          GOOS=windows GOARCH=amd64 go build ./... 2>&1 | tee build.log
+          test ${PIPESTATUS[0]} -eq 0

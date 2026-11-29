@@ -30,7 +30,6 @@ func (a *app) view(c *ui.Context) {
 	a.followArtwork()
 	th := a.resolveTheme(c)
 	m3.Provide(c, th)
-	sc := th.Scheme
 	a.syncWindowButtons(th.Dark)
 	a.updateHints(c)
 
@@ -56,7 +55,6 @@ func (a *app) view(c *ui.Context) {
 	shell := ui.Row(c).Fill().AlignItems(ui.Stretch)
 	shell.Children(func() {
 		a.rail(c, bar)
-		ui.Box(c).Width(1).FillHeight().Background(sc.OutlineVariant.Alpha(0.35)).Shrink(0)
 		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 			a.sheet(c, bar)
 		})

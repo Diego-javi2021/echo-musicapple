@@ -1,6 +1,7 @@
 package m3
 
 import (
+	"github.com/egoist/mygo/plugins/glass"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -48,14 +49,16 @@ type RailEvent struct {
 func Rail(c *ui.Context, spec RailSpec) RailEvent {
 	var event RailEvent
 	sc := Of(c).Scheme
+	_ = sc
 	rail := ui.Column(c.Key("m3-rail"))
 	p := Animate(rail, "expand", pick(spec.Expanded, float32(1), 0), railSpring)
 	p = min(max(p, 0), 1)
 	railWidth := RailCollapsed + (RailExpanded-RailCollapsed)*p
 	expanded := p > 0.5
 	fade := min(abs32(2*p-1)*railFadeGain, 1)
+	// Barra lateral de Liquid Glass, flotante y con esquinas redondeadas.
 	rail.Width(railWidth).Shrink(0).FillHeight().ClipX().PaddingY(12).Gap(4).
-		Background(sc.SurfaceContainerLow)
+		Margin(8, 0, 8, 8).Radius(26).Material(glass.Glass{Clarity: 0.25})
 	rail.AlignItems(ui.Start).Children(func() {
 		if spec.TopInset > 0 {
 			ui.Box(c).Height(spec.TopInset).FillWidth().Shrink(0).DragWindow()
